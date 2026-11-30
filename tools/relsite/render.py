@@ -320,7 +320,7 @@ def llms_txt(live: bool = True) -> str:
                  else "the catalog; short web sessions are coming soon")
     return f"""# Relakhz Studios
 
-> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, {sessions_line}. Every sound is synthesized by code, with no generative-AI audio and no third-party samples. {DISCLAIMER['en']}
+> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, {sessions_line}. Created with digital audio engineering, with no generative-AI audio and no third-party samples. {DISCLAIMER['en']}
 
 ## Pages
 

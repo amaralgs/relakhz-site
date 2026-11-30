@@ -315,3 +315,25 @@ def test_soon_mode_copy_does_not_claim_sessions_can_be_played(tmp_path):
                                                    "file": "sleep-10min.mp3"}])
     assert "you can play on the site" in read(live, "llms.txt")
     assert "will offer" not in json.dumps(next(b for b in json_ld(read(live, "index.html")) if b["@type"] == "FAQPage"))
+
+
+# Termos que entregam a receita ou são jargão de produção: nunca no texto público (títulos do tracker ficam de fora).
+PUBLIC_COPY_BANNED = re.compile(
+    r"\b(lufs|dbtp|true peak|bpm|hertz|noise bed|cama de ruído|pads?|drone|zumbido|synthesi[sz]ed|"
+    r"sintetizad[oa]s?|código|by code|made by code)\b", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("page", PAGES + ["llms.txt"])
+def test_public_copy_has_no_recipe_details_or_production_jargon(site, page):
+    from relsite import catalog
+    links = site.parent / "titles_links.json"
+    links.write_text("{}", encoding="utf-8")
+    text = visible_text(read(site, page)) if page.endswith(".html") else read(site, page)
+    for album in catalog.load_albums(TRACKER, links):
+        text = text.replace(album.title, " ")
+        for tr in album.tracks:
+            text = text.replace(tr.title, " ")
+    if page.endswith(".html"):
+        for block in json_ld(read(site, page)):
+            text += " " + " ".join(strings_in(block))
+    assert PUBLIC_COPY_BANNED.findall(text) == []

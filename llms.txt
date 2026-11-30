@@ -1,6 +1,6 @@
 # Relakhz Studios
 
-> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, plus short web sessions (5 to 50 minutes) coming soon to the site. Every sound is synthesized by code, with no generative-AI audio and no third-party samples. For relaxation and general wellness listening only. Not a medical product, and not a substitute for professional medical advice.
+> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, plus short web sessions (5 to 50 minutes) coming soon to the site. Created with digital audio engineering, with no generative-AI audio and no third-party samples. For relaxation and general wellness listening only. Not a medical product, and not a substitute for professional medical advice.
 
 ## Pages
 
@@ -14,7 +14,7 @@
 ## Frequently asked questions
 
 - What is Relakhz Studios? An audio label for sleep, meditation, focus and nature soundscapes: 20 tracks in four albums, from 45 minutes to 2 hours long.
-- Is the audio made with AI? No. Every sound is synthesized by code. There is no generative-AI audio and there are no third-party samples.
+- Is the audio made with AI? No generative AI is used to make the audio, and there are no third-party samples. The sounds are created with digital audio engineering.
 - What is a binaural beat, and do I need headphones? It is two slightly different tones, one in each ear. Headphones are needed, because each ear must get its own signal. You may not notice it, and it makes no promise of any effect.
 - Why are the sessions here short? So you can start in a second. The site will offer 5 to 50 minute sessions; the full-length tracks live on the platforms.
 - Where can I hear the full tracks? On YouTube, Spotify and Apple Music. Links will appear in the catalog at launch.
