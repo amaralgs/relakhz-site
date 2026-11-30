@@ -62,6 +62,11 @@ export function reduce(state, event) {
       return state.status === 'playing' ? { state: { ...state, status: 'ended' }, effects: [] } : unchanged(state);
     case 'error':
       return ACTIVE.has(state.status) ? { state: { ...state, status: 'error' }, effects: [] } : unchanged(state);
+    // O navegador pode pausar/retomar sozinho (fones removidos, ligação, tela de bloqueio): só sincroniza o estado.
+    case 'mediaPaused':
+      return state.status === 'playing' ? { state: { ...state, status: 'paused' }, effects: [] } : unchanged(state);
+    case 'mediaPlayed':
+      return state.status === 'paused' ? { state: { ...state, status: 'playing' }, effects: [] } : unchanged(state);
     default:
       return unchanged(state);
   }
@@ -70,4 +75,31 @@ export function reduce(state, event) {
 export function chooseParticleCount(width, reducedMotion) {
   if (reducedMotion) return 0;
   return width < 600 ? 45 : Math.min(90, Math.round(width / 16));
+}
+
+// Cão de guarda: dispara `onFire` uma vez, `ms` depois do último `arm()`; `clear()` cancela.
+export function createWatchdog({ ms, onFire, setT = setTimeout, clearT = clearTimeout }) {
+  let id = null;
+  const clear = () => { if (id !== null) { clearT(id); id = null; } };
+  return {
+    arm() { clear(); id = setT(() => { id = null; onFire(); }, ms); },
+    clear,
+  };
+}
+
+// Botões de duração do objetivo escolhido (para atualizar o DOM sem recriar os botões a cada evento).
+export function durationItems(state, label) {
+  if (!state.goal) return [];
+  return state.sessions.filter((s) => s.goal === state.goal)
+    .map((s) => ({ id: s.id, label: label(s.minutes), pressed: s.id === state.sessionId }));
+}
+
+// Animação só com aba visível, hero na tela e sem "reduzir movimento".
+export function shouldAnimate({ hidden, intersecting, reducedMotion }) {
+  return !hidden && intersecting && !reducedMotion;
+}
+
+// Reposicionar as partículas só quando a largura muda de verdade (a barra de endereço do celular muda a altura).
+export function shouldReseed(prevWidth, nextWidth) {
+  return Math.abs(nextWidth - prevWidth) > 8;
 }

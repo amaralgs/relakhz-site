@@ -29,7 +29,7 @@ def build(tmp_path, *, sessions=None, links=None, today="2026-11-30", name="site
                "bytes": 1234, "duration_s": s["minutes"] * 60.0, "lufs": -17.0, "true_peak_dbtp": -3.0}
         rows.append(row)
         if s.get("exists", True):
-            (sdir / s["file"]).write_bytes(b"x")
+            (sdir / s["file"]).write_bytes(b"x" * 1234)
     if rows:
         (sdir / "sessions.json").write_text(json.dumps({"schema": 1, "sessions": rows}), encoding="utf-8")
     render.build_site(out, tracker_path=TRACKER, links_path=links_path, sessions_dir=sdir, today=today)
@@ -290,3 +290,28 @@ def test_scripts_import_only_local_files_that_exist():
             assert ref.startswith("./"), (name, ref)
             assert (REPO / "assets" / ref).exists(), (name, ref)
         assert not re.search(r"https?://", src), name          # nenhuma requisição externa
+
+
+def test_pages_in_the_repo_only_reference_session_files_that_git_tracks():
+    if not (REPO / ".git").exists():
+        pytest.skip("repositório git ausente")
+    import subprocess
+    tracked = set(subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True,
+                                 check=True).stdout.split())
+    for page in PAGES:
+        for ref in set(re.findall(r"assets/sessions/[\w.-]+\.mp3", (REPO / page).read_text(encoding="utf-8"))):
+            assert ref in tracked, (page, ref)
+
+
+def test_soon_mode_copy_does_not_claim_sessions_can_be_played(tmp_path):
+    out = build(tmp_path)
+    assert "coming soon" in visible_text(read(out, "index.html")).split("What do you want")[0]
+    assert "em breve" in visible_text(read(out, "pt/index.html")).split("O que você quer")[0]
+    llms = read(out, "llms.txt")
+    assert "you can play" not in llms and "coming soon" in llms
+    faq = next(b for b in json_ld(read(out, "index.html")) if b["@type"] == "FAQPage")
+    assert "will offer" in json.dumps(faq)
+    live = build(tmp_path, name="live", sessions=[{"id": "sleep-10min", "goal": "sleep", "minutes": 10,
+                                                   "file": "sleep-10min.mp3"}])
+    assert "you can play on the site" in read(live, "llms.txt")
+    assert "will offer" not in json.dumps(next(b for b in json_ld(read(live, "index.html")) if b["@type"] == "FAQPage"))

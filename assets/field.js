@@ -1,6 +1,6 @@
 // Campo de partículas do hero: calmo, na paleta do objetivo, segue o ponteiro/dedo e "respira" com o som.
 // Sem DOM no import. Limites: <= 30 quadros/s, poucas partículas, para ao esconder a aba.
-import { chooseParticleCount } from './logic.js';
+import { chooseParticleCount, shouldAnimate, shouldReseed } from './logic.js';
 
 const FRAME_MS = 1000 / 30;
 
@@ -18,6 +18,7 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
   let raf = 0;
   let last = 0;
   const pointer = { x: -9999, y: -9999 };
+  let intersecting = true;
 
   function seed() {
     const n = chooseParticleCount(w, reducedMotion);
@@ -31,12 +32,13 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const prevW = w;
     w = rect.width;
     h = rect.height;
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    seed();
+    if (shouldReseed(prevW, w)) seed();
     draw(performance.now(), 0.35);
   }
 
@@ -87,7 +89,7 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
   }
 
   function run() {
-    if (reducedMotion || raf) return;
+    if (!shouldAnimate({ hidden: document.hidden, intersecting, reducedMotion }) || raf) return;
     raf = requestAnimationFrame(step);
   }
 
@@ -96,10 +98,16 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
     raf = 0;
   }
 
-  function onVisibility() {
-    if (document.hidden) halt();
-    else run();
+  function sync() {
+    if (shouldAnimate({ hidden: document.hidden, intersecting, reducedMotion })) run();
+    else halt();
   }
+
+  // Hero fora da tela (ex.: a pessoa rolou até o player durante uma sessão longa): sem animação, menos bateria.
+  const observer = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => { intersecting = entries[entries.length - 1].isIntersecting; sync(); })
+    : null;
+  if (observer) observer.observe(canvas);
 
   function onPointer(e) {
     const rect = canvas.getBoundingClientRect();
@@ -110,7 +118,7 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
   window.addEventListener('resize', resize);
   window.addEventListener('pointermove', onPointer, { passive: true });
   window.addEventListener('pointerdown', onPointer, { passive: true });
-  document.addEventListener('visibilitychange', onVisibility);
+  document.addEventListener('visibilitychange', sync);
   resize();
   run();
 
@@ -121,10 +129,11 @@ export function startField(canvas, { palette, getLevel, reducedMotion }) {
     },
     stop() {
       halt();
+      if (observer) observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
       window.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', sync);
     },
   };
 }

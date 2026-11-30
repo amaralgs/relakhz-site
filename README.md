@@ -18,7 +18,9 @@ O catálogo vem de `../Relakz Studios/catalog_tracker.csv` (ou da variável `REL
 Geradas no projeto Relakz Studios, direto para cá:
 `scripts/.venv/bin/python scripts/relakhz.py sessions --out-dir ../relakhz-site/assets/sessions`.
 `assets/sessions/` está no `.gitignore`: **os MP3 só entram no repositório público depois da escuta aprovada**
-(`HUMAN_ACTIONS.md` do Relakz Studios). Sem MP3, o player aparece desabilitado ("em breve").
+(`HUMAN_ACTIONS.md` do Relakz Studios). Sem MP3 — ou enquanto o git ignora `assets/sessions/` —, as páginas saem no modo "em breve" (player
+desabilitado). Para ver as sessões localmente: `python tools/build.py --preview-sessions` (e rode de novo sem
+a flag antes de commitar; um teste vigia que as páginas só citem MP3 versionados).
 
 ## Nos lançamentos
 Preencher `data/links.json` (só URLs `https://`; vazio = "em breve") e rodar `tools/build.py`.

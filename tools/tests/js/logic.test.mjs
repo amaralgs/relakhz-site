@@ -125,3 +125,80 @@ test('chooseParticleCount: none with reduced motion, fewer on phones, capped on 
   assert.ok(chooseParticleCount(1280, false) > chooseParticleCount(390, false));
   assert.ok(chooseParticleCount(3000, false) <= 90);
 });
+
+import { createWatchdog, durationItems, shouldAnimate, shouldReseed } from '../../../assets/logic.js';
+
+const playingState = () => apply(ready(), { type: 'toggle' }, { type: 'playing' }).state;
+
+test('a pause started by the browser moves playing to paused and the next toggle resumes', () => {
+  const r = apply(playingState(), { type: 'mediaPaused' });
+  assert.equal(r.state.status, 'paused');
+  assert.deepEqual(r.effects, []);
+  assert.deepEqual(apply(r.state, { type: 'toggle' }).effects, [{ type: 'resume' }]);
+});
+
+test('lock-screen play moves paused to playing without effects', () => {
+  const paused = apply(playingState(), { type: 'toggle' }).state;
+  const r = apply(paused, { type: 'mediaPlayed' });
+  assert.equal(r.state.status, 'playing');
+  assert.deepEqual(r.effects, []);
+});
+
+test('mediaPaused only applies while playing and mediaPlayed only while paused', () => {
+  for (const [type, from] of [['mediaPaused', ready()], ['mediaPaused', apply(ready(), { type: 'toggle' }).state],
+    ['mediaPlayed', ready()], ['mediaPlayed', playingState()]]) {
+    const r = apply(from, { type });
+    assert.equal(r.state.status, from.status, `${type} from ${from.status}`);
+    assert.deepEqual(r.effects, []);
+  }
+});
+
+function fakeTimers() {
+  let id = 0;
+  const q = new Map();
+  return {
+    setT: (f) => { id += 1; q.set(id, f); return id; },
+    clearT: (i) => { q.delete(i); },
+    fire: () => { const fs = [...q.values()]; q.clear(); fs.forEach((f) => f()); },
+    pending: () => q.size,
+  };
+}
+
+test('watchdog fires once, re-arming replaces the timer and clear cancels it', () => {
+  const t = fakeTimers();
+  let fired = 0;
+  const w = createWatchdog({ ms: 1000, onFire: () => { fired += 1; }, setT: t.setT, clearT: t.clearT });
+  w.arm();
+  w.arm();
+  assert.equal(t.pending(), 1);
+  t.fire();
+  assert.equal(fired, 1);
+  w.arm();
+  w.clear();
+  assert.equal(t.pending(), 0);
+  t.fire();
+  assert.equal(fired, 1);
+});
+
+test('durationItems lists the lengths of the chosen goal and marks the chosen one', () => {
+  const s = ready();
+  assert.deepEqual(durationItems(s, (m) => `${m} min`), [
+    { id: 'sleep-10min', label: '10 min', pressed: false },
+    { id: 'sleep-20min', label: '20 min', pressed: true },
+    { id: 'sleep-30min', label: '30 min', pressed: false },
+  ]);
+  assert.deepEqual(durationItems(initialState(S), (m) => `${m}`), []);
+});
+
+test('shouldAnimate needs a visible tab, an on-screen hero and no reduced motion', () => {
+  assert.equal(shouldAnimate({ hidden: false, intersecting: true, reducedMotion: false }), true);
+  assert.equal(shouldAnimate({ hidden: true, intersecting: true, reducedMotion: false }), false);
+  assert.equal(shouldAnimate({ hidden: false, intersecting: false, reducedMotion: false }), false);
+  assert.equal(shouldAnimate({ hidden: false, intersecting: true, reducedMotion: true }), false);
+});
+
+test('shouldReseed ignores height-only changes and tiny width changes', () => {
+  assert.equal(shouldReseed(0, 390), true);
+  assert.equal(shouldReseed(390, 392), false);
+  assert.equal(shouldReseed(390, 800), true);
+});

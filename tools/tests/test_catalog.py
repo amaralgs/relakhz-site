@@ -66,7 +66,7 @@ def _row(sid, goal, minutes):
 
 def test_load_sessions_ignores_manifest_entries_without_an_mp3(tmp_path):
     _manifest(tmp_path, [_row("sleep-10min", "sleep", 10), _row("sleep-20min", "sleep", 20)])
-    (tmp_path / "sleep-10min.mp3").write_bytes(b"x")
+    (tmp_path / "sleep-10min.mp3").write_bytes(b"x" * 1234)
     got = catalog.load_sessions(tmp_path)
     assert [(s.id, s.goal, s.minutes, s.file, s.bytes) for s in got] == [
         ("sleep-10min", "sleep", 10, "sleep-10min.mp3", 1234)]
@@ -87,3 +87,10 @@ def test_palettes_match_the_video_palettes():
     for prefix, goal in palettes.GOAL_OF_PREFIX.items():
         assert palettes.GOAL_PALETTES[goal] == rv.PALETTES[prefix]
     assert palettes.hex_of((7, 10, 28)) == "#070a1c"
+
+
+def test_load_sessions_ignores_an_mp3_whose_size_differs_from_the_manifest(tmp_path):
+    _manifest(tmp_path, [_row("sleep-10min", "sleep", 10), _row("sleep-20min", "sleep", 20)])
+    (tmp_path / "sleep-10min.mp3").write_bytes(b"x" * 1234)
+    (tmp_path / "sleep-20min.mp3").write_bytes(b"x" * 700)                 # truncado
+    assert [s.id for s in catalog.load_sessions(tmp_path)] == ["sleep-10min"]

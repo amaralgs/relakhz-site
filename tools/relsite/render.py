@@ -137,7 +137,16 @@ def footer(lang: str) -> str:
 
 # ---------------------------------------------------------------------------- páginas
 
-def _ld(lang: str, page: str) -> list:
+def _faq(lang: str, live: bool) -> list:
+    """Perguntas do FAQ; sem sessões publicadas, a resposta sobre as sessões fala no futuro."""
+    t = T[lang]
+    faq = list(t["faq"])
+    if not live:
+        faq[3] = (faq[3][0], t["faq_sessions_soon"])
+    return faq
+
+
+def _ld(lang: str, page: str, live: bool = True) -> list:
     t = T[lang]
     blocks = [
         {"@context": "https://schema.org", "@type": "WebSite", "name": "Relakhz Studios", "url": BASE + "/",
@@ -148,7 +157,7 @@ def _ld(lang: str, page: str) -> list:
     if page == "index":
         blocks.append({"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": HL[lang],
                        "mainEntity": [{"@type": "Question", "name": q,
-                                       "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t["faq"]]})
+                                       "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in _faq(lang, live)]})
     return blocks
 
 
@@ -220,15 +229,16 @@ def page_index(lang: str, albums: list, sessions: list) -> str:
     t = T[lang]
     how = "".join(f"<div><h3>{esc(h)}</h3><p>{esc(p)}</p></div>" for h, p in t["how"])
     safety = "".join(f"<li>{esc(s)}</li>" for s in t["safety"])
-    faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in t["faq"])
-    return head(lang, "index", t["title"], t["desc"], _ld(lang, "index")) + f"""<body>
+    live = bool(sessions)
+    faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in _faq(lang, live))
+    return head(lang, "index", t["title"], t["desc"], _ld(lang, "index", live)) + f"""<body>
 {topbar(lang, "index")}<main id="main">
 <section class="hero" id="top">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap">
     <p class="kicker">{esc(t['kicker'])}</p>
     <h1>{esc(t['h1'])}</h1>
-    <p class="sub">{esc(t['sub'])}</p>
+    <p class="sub">{esc(t['sub'] if live else t['sub_soon'])}</p>
   </div>
 </section>
 <section class="block" id="listen"><div class="wrap">
@@ -302,16 +312,19 @@ def robots() -> str:
     return f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n"
 
 
-def llms_txt() -> str:
-    t = T["en"]
-    faq = "\n".join(f"- {q} {a}" for q, a in t["faq"])
+def llms_txt(live: bool = True) -> str:
+    faq = "\n".join(f"- {q} {a}" for q, a in _faq("en", live))
+    sessions_line = ("plus short web sessions (5 to 50 minutes) you can play on the site" if live
+                     else "plus short web sessions (5 to 50 minutes) coming soon to the site")
+    home_line = ("pick a goal and a length, play a short session, see the catalog" if live
+                 else "the catalog; short web sessions are coming soon")
     return f"""# Relakhz Studios
 
-> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, plus short web sessions (5 to 50 minutes) you can play on the site. Every sound is synthesized by code, with no generative-AI audio and no third-party samples. {DISCLAIMER['en']}
+> Audio label for sleep, meditation, focus and nature soundscapes: 20 full-length tracks in four albums, {sessions_line}. Every sound is synthesized by code, with no generative-AI audio and no third-party samples. {DISCLAIMER['en']}
 
 ## Pages
 
-- [Home (English)]({_url('en', 'index')}): pick a goal and a length, play a short session, see the catalog
+- [Home (English)]({_url('en', 'index')}): {home_line}
 - [Home (Portuguese)]({_url('pt', 'index')}): versao em portugues
 - [About]({_url('en', 'about')}): the label and its developer
 - [Privacy policy]({_url('en', 'privacy')}): no data collected
@@ -340,12 +353,14 @@ def goals_css() -> str:
 
 
 def build_site(out_dir: Path, *, tracker_path: Path | None = None, links_path: Path | None = None,
-               sessions_dir: Path | None = None, today: str | None = None) -> list:
+               sessions_dir: Path | None = None, today: str | None = None,
+               include_sessions: bool = True) -> list:
     out_dir = Path(out_dir)
     today = today or datetime.date.today().isoformat()
     albums = catalog.load_albums(tracker_path or catalog.default_tracker_path(),
                                  links_path or REPO / "data" / "links.json")
-    sessions = catalog.load_sessions(sessions_dir or REPO / "assets" / "sessions")
+    sessions = (catalog.load_sessions(sessions_dir or REPO / "assets" / "sessions")
+                if include_sessions else [])
     files = {}
     for lang in LANGS:
         files[_file(lang, "index")] = page_index(lang, albums, sessions)
@@ -353,7 +368,7 @@ def build_site(out_dir: Path, *, tracker_path: Path | None = None, links_path: P
         files[_file(lang, "privacy")] = _prose(lang, "privacy", today)
     files["sitemap.xml"] = sitemap(today)
     files["robots.txt"] = robots()
-    files["llms.txt"] = llms_txt()
+    files["llms.txt"] = llms_txt(bool(sessions))
     files["assets/goals.css"] = goals_css()
     written = []
     for name, text in files.items():

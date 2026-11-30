@@ -22,6 +22,10 @@ T = {
         "h1": "Sound for sleep, calm and focus.",
         "sub": ("Pick a goal, choose a length, press play. Short sessions here; the full-length tracks "
                 "are coming to YouTube, Spotify and Apple Music."),
+        "sub_soon": ("Ambient audio for sleep, calm, focus and nature. Short web sessions are coming soon, and the "
+                     "full-length tracks are coming to YouTube, Spotify and Apple Music."),
+        "faq_sessions_soon": ("So you can start in a second. The site will offer 5 to 50 minute sessions; the "
+                              "full-length tracks live on the platforms."),
         "listen_h2": "What do you want right now?",
         "goal_group": "Goal", "goal_desc": {
             "sleep": "A dark, warm drone with slow pads and soft noise.",
@@ -122,6 +126,10 @@ T = {
         "h1": "Sons para dormir, acalmar e focar.",
         "sub": ("Escolha um objetivo e uma duração e dê play. Sessões curtas aqui; as faixas completas "
                 "estão chegando ao YouTube, Spotify e Apple Music."),
+        "sub_soon": ("Áudio ambiente para dormir, acalmar, focar e natureza. As sessões curtas do site chegam em "
+                     "breve, e as faixas completas estão chegando ao YouTube, Spotify e Apple Music."),
+        "faq_sessions_soon": ("Para você começar em um segundo. O site vai oferecer sessões de 5 a 50 minutos; as "
+                              "faixas completas ficam nas plataformas."),
         "listen_h2": "O que você quer agora?",
         "goal_group": "Objetivo", "goal_desc": {
             "sleep": "Um drone escuro e quente, com pads lentos e ruído suave.",

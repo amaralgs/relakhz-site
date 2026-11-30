@@ -80,11 +80,16 @@ def load_albums(tracker_path: Path, links_path: Path) -> list:
 
 
 def load_sessions(sessions_dir: Path) -> list:
-    """Sessões do manifesto cujo MP3 existe em `sessions_dir` (modo "em breve" quando não há nenhuma)."""
+    """Sessões do manifesto cujo MP3 existe em `sessions_dir` **com o tamanho do manifesto** (um arquivo
+    truncado não entra); sem nenhuma, o player fica no modo "em breve"."""
     manifest = Path(sessions_dir) / "sessions.json"
     if not manifest.is_file():
         return []
     with open(manifest, encoding="utf-8") as fh:
         rows = json.load(fh)["sessions"]
     return [Session(r["id"], r["goal"], int(r["minutes"]), r["file"], int(r["bytes"]))
-            for r in rows if (Path(sessions_dir) / r["file"]).is_file()]
+            for r in rows if _intact(Path(sessions_dir) / r["file"], int(r["bytes"]))]
+
+
+def _intact(path: Path, size: int) -> bool:
+    return path.is_file() and path.stat().st_size == size

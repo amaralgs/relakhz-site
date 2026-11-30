@@ -1,6 +1,8 @@
 // Liga a página ao player: escolha de objetivo e duração, <audio>, tempo restante, Media Session e partículas.
 // A lógica (estados e efeitos) vive em logic.js e é testada com node; aqui só há DOM.
-import { formatRemaining, remainingSeconds, initialState, reduce } from './logic.js';
+import {
+  formatRemaining, remainingSeconds, initialState, reduce, createWatchdog, durationItems,
+} from './logic.js';
 import { startField } from './field.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,10 +21,9 @@ const sessions = JSON.parse($('sessions-data').textContent);
 const ui = JSON.parse($('ui-text').textContent);
 const goalButtons = [...goalsEl.querySelectorAll('button.goal')];
 const goalName = (goal) => goalButtons.find((b) => b.dataset.goal === goal)?.querySelector('.g-name')?.textContent || '';
-const LOAD_TIMEOUT_MS = 12000;
+const WATCHDOG_MS = 12000;
 
 let state = initialState(sessions);
-let loadTimer = 0;
 
 // ---- visual -----------------------------------------------------------------------------------
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,15 +75,16 @@ async function attachAnalyser() {
 }
 
 // ---- efeitos ----------------------------------------------------------------------------------
-function failSoon() {
-  clearTimeout(loadTimer);
-  loadTimer = setTimeout(() => {
-    if (state.status === 'loading') {
+// Um carregamento que não termina, ou uma reprodução que trava no meio (rede caiu), vira erro visível.
+const watchdog = createWatchdog({
+  ms: WATCHDOG_MS,
+  onFire: () => {
+    if (state.status === 'loading' || state.status === 'playing') {
       audio.pause();
       dispatch({ type: 'error' });
     }
-  }, LOAD_TIMEOUT_MS);
-}
+  },
+});
 
 function setMediaSession() {
   if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
@@ -97,11 +99,11 @@ function run(effect) {
   if (effect.type === 'start') {
     audio.src = effect.file;
     audio.play().catch(() => dispatch({ type: 'error' }));     // no mesmo gesto do clique
-    failSoon();
+    watchdog.arm();
     setMediaSession();
     attachAnalyser();
   } else if (effect.type === 'stop') {
-    clearTimeout(loadTimer);
+    watchdog.clear();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -125,18 +127,24 @@ function currentSession() {
   return sessions.find((s) => s.id === state.sessionId) || null;
 }
 
+// Só recria os botões quando o objetivo muda; senão atualiza aria-pressed no lugar (o foco do teclado fica).
 function renderDurations() {
-  durationsEl.replaceChildren();
-  if (!state.goal) return;
-  sessions.filter((s) => s.goal === state.goal).forEach((s) => {
+  const items = durationItems(state, (m) => ui.minutes.replace('{n}', m));
+  const current = [...durationsEl.children];
+  const same = current.length === items.length && current.every((b, i) => b.dataset.id === items[i].id);
+  if (same) {
+    items.forEach((it, i) => current[i].setAttribute('aria-pressed', String(it.pressed)));
+    return;
+  }
+  durationsEl.replaceChildren(...items.map((it) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'dur';
-    b.dataset.id = s.id;
-    b.textContent = ui.minutes.replace('{n}', s.minutes);
-    b.setAttribute('aria-pressed', String(s.id === state.sessionId));
-    durationsEl.append(b);
-  });
+    b.dataset.id = it.id;
+    b.textContent = it.label;
+    b.setAttribute('aria-pressed', String(it.pressed));
+    return b;
+  }));
 }
 
 function renderTime() {
@@ -183,10 +191,17 @@ durationsEl.addEventListener('click', (e) => {
 });
 playBtn.addEventListener('click', () => dispatch({ type: 'toggle' }));
 volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
-audio.addEventListener('playing', () => { clearTimeout(loadTimer); dispatch({ type: 'playing' }); });
+audio.addEventListener('playing', () => { watchdog.clear(); dispatch({ type: 'playing' }); });
 audio.addEventListener('ended', () => dispatch({ type: 'ended' }));
-audio.addEventListener('error', () => { clearTimeout(loadTimer); dispatch({ type: 'error' }); });
-audio.addEventListener('timeupdate', renderTime);
+audio.addEventListener('error', () => { watchdog.clear(); dispatch({ type: 'error' }); });
+// O navegador pausa/retoma sozinho (fones, ligação, tela de bloqueio): o estado acompanha.
+audio.addEventListener('pause', () => { if (!audio.ended) dispatch({ type: 'mediaPaused' }); });
+audio.addEventListener('play', () => dispatch({ type: 'mediaPlayed' }));
+// Travou no meio da reprodução: se não voltar a andar em WATCHDOG_MS, vira erro visível.
+['waiting', 'stalled'].forEach((name) => audio.addEventListener(name, () => {
+  if (state.status === 'playing') watchdog.arm();
+}));
+audio.addEventListener('timeupdate', () => { if (state.status === 'playing') watchdog.clear(); renderTime(); });
 audio.addEventListener('durationchange', renderTime);
 
 if ('mediaSession' in navigator) {
