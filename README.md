@@ -9,7 +9,7 @@ Gerado por `tools/build.py` (Python, sem dependências no navegador). Desenho e 
 PY="../Relakz Studios/scripts/.venv/bin/python"
 "$PY" tools/build.py                      # escreve as páginas, sitemap, llms.txt, assets/goals.css
 "$PY" -m pytest -q -p no:cacheprovider tools/tests
-node --test tools/tests/js                # lógica do player
+node --test "tools/tests/js/*.test.mjs"   # lógica do player
 python3 -m http.server 8000               # ver em http://localhost:8000
 ```
 O catálogo vem de `../Relakz Studios/catalog_tracker.csv` (ou da variável `RELAKHZ_TRACKER`).

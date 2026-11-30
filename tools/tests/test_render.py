@@ -258,3 +258,35 @@ def test_goals_css_defines_every_goal_with_hex_tokens(site):
         block = re.search(r'\[data-goal="%s"\]\s*{([^}]*)}' % goal, css).group(1)
         for key in ("top", "bottom", "glow", "wave", "title", "brand", "sub"):
             assert f"--{key}:{palettes.hex_of(p[key])}" in block.replace(" ", "")
+
+
+HOOK_IDS = {"goals", "durations", "player", "play", "remaining", "volume", "status", "audio", "field",
+            "sessions-data", "ui-text"}
+
+
+def test_every_element_id_the_scripts_use_exists_in_the_page(site):
+    ids = set(re.findall(r'\bid="([\w-]+)"', read(site, "index.html")))
+    used = set()
+    for name in ("player.js", "field.js"):
+        src = (REPO / "assets" / name).read_text(encoding="utf-8")
+        used |= set(re.findall(r"(?:getElementById|\$)\(['\"]([\w-]+)['\"]\)", src))    # $ = atalho de player.js
+    assert used and used <= ids, used - ids
+    assert HOOK_IDS <= ids
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_referenced_assets_exist(site, page):
+    h = read(site, page)
+    refs = re.findall(r'(?:href|src)="([^":#]+\.(?:css|js|png))"', h)
+    assert refs
+    for ref in refs:
+        assert any((root / page).parent.joinpath(ref).resolve().exists() for root in (site, REPO)), (page, ref)
+
+
+def test_scripts_import_only_local_files_that_exist():
+    for name in ("player.js", "field.js", "logic.js"):
+        src = (REPO / "assets" / name).read_text(encoding="utf-8")
+        for ref in re.findall(r"from\s+['\"]([^'\"]+)['\"]", src):
+            assert ref.startswith("./"), (name, ref)
+            assert (REPO / "assets" / ref).exists(), (name, ref)
+        assert not re.search(r"https?://", src), name          # nenhuma requisição externa
