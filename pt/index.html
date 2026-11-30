@@ -53,10 +53,10 @@
     <button type="button" class="goal" data-goal="focus" data-binaural="true" aria-pressed="false"><span class="g-name">Focar</span><span class="g-desc">Acordes suaves de piano elétrico a 55 BPM sobre pads quentes.</span></button>
     <button type="button" class="goal" data-goal="nature" data-binaural="false" aria-pressed="false"><span class="g-name">Natureza</span><span class="g-desc">Chuva na floresta sobre pads quentes.</span></button>
   </div>
-  <div id="player" data-state="soon" class="player">
+  <div id="player" data-state="idle" class="player">
     <div id="durations" class="durations" role="group" aria-label="Duração"></div>
     <div class="controls">
-      <button type="button" id="play" class="play" aria-label="Tocar" disabled>
+      <button type="button" id="play" class="play" aria-label="Tocar">
         <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
       </button>
@@ -64,10 +64,10 @@
       <label class="vol"><span>Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"></label>
     </div>
     <p id="phones" class="phones" hidden>Melhor com fones de ouvido: esta sessão tem um batimento binaural, que precisa de um sinal separado em cada ouvido.</p>
-    <p id="status" class="status" role="status" aria-live="polite">Sessões em breve.</p>
+    <p id="status" class="status" role="status" aria-live="polite">Escolha um objetivo para começar.</p>
     <audio id="audio" preload="none"></audio>
   </div>
-  <script type="application/json" id="sessions-data">[]</script>
+  <script type="application/json" id="sessions-data">[{"id": "sleep-10min", "goal": "sleep", "minutes": 10, "file": "../assets/sessions/sleep-10min.mp3", "bytes": 9600984}, {"id": "sleep-20min", "goal": "sleep", "minutes": 20, "file": "../assets/sessions/sleep-20min.mp3", "bytes": 19201088}, {"id": "sleep-30min", "goal": "sleep", "minutes": 30, "file": "../assets/sessions/sleep-30min.mp3", "bytes": 28801193}, {"id": "calm-5min", "goal": "calm", "minutes": 5, "file": "../assets/sessions/calm-5min.mp3", "bytes": 4801141}, {"id": "calm-10min", "goal": "calm", "minutes": 10, "file": "../assets/sessions/calm-10min.mp3", "bytes": 9600984}, {"id": "calm-20min", "goal": "calm", "minutes": 20, "file": "../assets/sessions/calm-20min.mp3", "bytes": 19201088}, {"id": "focus-15min", "goal": "focus", "minutes": 15, "file": "../assets/sessions/focus-15min.mp3", "bytes": 14401245}, {"id": "focus-25min", "goal": "focus", "minutes": 25, "file": "../assets/sessions/focus-25min.mp3", "bytes": 24000932}, {"id": "focus-50min", "goal": "focus", "minutes": 50, "file": "../assets/sessions/focus-50min.mp3", "bytes": 48000984}, {"id": "nature-10min", "goal": "nature", "minutes": 10, "file": "../assets/sessions/nature-10min.mp3", "bytes": 9600984}, {"id": "nature-20min", "goal": "nature", "minutes": 20, "file": "../assets/sessions/nature-20min.mp3", "bytes": 19201088}, {"id": "nature-30min", "goal": "nature", "minutes": 30, "file": "../assets/sessions/nature-30min.mp3", "bytes": 28801193}]</script>
   <script type="application/json" id="ui-text">{"status": {"soon": "Sessões em breve.", "idle": "Pronto.", "loading": "Carregando…", "playing": "Tocando.", "paused": "Pausado.", "ended": "Sessão encerrada.", "error": "Não foi possível tocar esta sessão. Verifique a conexão e tente de novo."}, "play": "Tocar", "pause": "Pausar", "left": "restantes", "minutes": "{n} min", "pick_goal": "Escolha um objetivo para começar.", "title": "Relakhz Studios"}</script>
   <noscript><p class="noscript">Esta página toca as sessões com JavaScript. O catálogo abaixo funciona sem ele.</p></noscript>
 </div></section>
