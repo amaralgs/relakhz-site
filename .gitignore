@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.DS_Store
+# MP3 das sessões: ficam fora do repositório PÚBLICO até o dono ouvir e aprovar.
+# Remover esta linha só depois da escuta aprovada (HUMAN_ACTIONS.md) e fazer UM commit dos MP3.
+assets/sessions/
