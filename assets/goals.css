@@ -1,0 +1,6 @@
+/* gerado por tools/build.py a partir de relsite/palettes.py: não editar à mão */
+:root { --top: #070a1c; --bottom: #121e3e; --glow: #12384e; --wave: #96b9e6; --title: #d7e0f0; --brand: #aab9d7; --sub: #8ca0c3; }
+[data-goal="sleep"] { --top: #070a1c; --bottom: #121e3e; --glow: #12384e; --wave: #96b9e6; --title: #d7e0f0; --brand: #aab9d7; --sub: #8ca0c3; }
+[data-goal="calm"] { --top: #0e081e; --bottom: #281846; --glow: #3c1e5a; --wave: #bea0e6; --title: #e8e0f2; --brand: #c4b0de; --sub: #a894c8; }
+[data-goal="focus"] { --top: #061014; --bottom: #0a3432; --glow: #0c5a54; --wave: #8cdcd7; --title: #d6eeec; --brand: #96ccc8; --sub: #78aca8; }
+[data-goal="nature"] { --top: #08120c; --bottom: #122e1a; --glow: #1e5628; --wave: #a0d7a5; --title: #deeede; --brand: #a0caa0; --sub: #80aa82; }

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://relakhz.werker.com.br/sitemap.xml
