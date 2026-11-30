@@ -116,7 +116,7 @@ def test_authored_copy_has_no_medical_claims_in_either_language(site, page):
 
 def test_titles_are_escaped_in_html_and_json_ld(site):
     h = read(site, "index.html")
-    assert "Meditation &amp; Anxiety Relief" in h and "Meditation & Anxiety" not in h
+    assert "Meditation &amp; Calm" in h and "Meditation & Calm" not in h
     blocks = json_ld(h)
     assert {b["@type"] for b in blocks} >= {"WebSite", "MusicGroup", "FAQPage"}
     group = next(b for b in blocks if b["@type"] == "MusicGroup")

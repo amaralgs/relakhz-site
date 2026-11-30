@@ -18,11 +18,9 @@ _PATTERNS = {
 }
 
 # Strings que vêm do tracker (regra do projeto: títulos exatamente como no tracker) e que contêm um termo
-# vigiado. Lista explícita e nomeada: o teste exige que seja exatamente o que o tracker tem. A primeira
-# publicação do site fica bloqueada até o dono decidir (HUMAN_ACTIONS.md).
-TRACKER_CLAIM_EXCEPTIONS = {
-    "Relakhz Theta Sanctuaries: Meditation & Anxiety Relief": "anxiety relief",
-}
+# vigiado. Lista explícita e nomeada: o teste exige que seja exatamente o que o tracker tem. Hoje vazia
+# (o álbum de Meditation foi renomeado para "…Meditation & Calm" em 2026-11-30).
+TRACKER_CLAIM_EXCEPTIONS: dict = {}
 
 
 def find_claims(text: str, lang: str) -> list:
