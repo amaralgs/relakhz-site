@@ -65,6 +65,39 @@ def render_icon(out_path, size: int = 192) -> None:
     im.save(out_path, format="PNG", optimize=True)
 
 
+BANNER_W, BANNER_H = 2048, 1152            # tamanho recomendado pelo YouTube; a área segura é 1235x338, no centro
+
+
+def _tracked(d: ImageDraw.ImageDraw, cx: float, top: float, text: str, font, fill, tracking: int) -> None:
+    """Texto com espaçamento entre letras, centralizado em `cx`."""
+    widths = [d.textlength(ch, font=font) for ch in text]
+    total = sum(widths) + tracking * (len(text) - 1)
+    x = cx - total / 2
+    for ch, w in zip(text, widths):
+        d.text((x, top), ch, font=font, fill=fill)
+        x += w + tracking
+
+
+def render_banner(out_path, w: int = BANNER_W, h: int = BANNER_H) -> None:
+    """Banner do canal do YouTube: o mesmo fundo do selo, poucas partículas e o nome na área segura central."""
+    base = _background(w, h)
+    rng = np.random.default_rng(7)                     # determinístico: o mesmo arquivo a cada execução
+    yy, xx = np.mgrid[0:h, 0:w]
+    wave = np.array(palettes.GOAL_PALETTES["sleep"]["wave"], float)
+    for _ in range(70):
+        cx, cy, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(2, 6)
+        a = np.clip(1 - np.hypot(xx - cx, yy - cy) / r, 0, 1) * rng.uniform(0.15, 0.4)
+        base = base * (1 - a[..., None]) + wave[None, None, :] * a[..., None]
+    im = Image.fromarray(np.clip(base, 0, 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    p = palettes.GOAL_PALETTES["sleep"]
+    _tracked(d, w / 2, h / 2 - 118, "RELAKHZ", _font(132), p["title"], 18)
+    _tracked(d, w / 2, h / 2 + 52, "STUDIOS", _font(40), p["sub"], 22)
+    _tracked(d, w / 2, h / 2 + 118, "Sleep  ·  Calm  ·  Focus  ·  Nature", _font(32), p["sub"], 4)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    im.save(out_path, format="PNG", optimize=True)
+
+
 def render_all(assets_dir) -> None:
     assets_dir = Path(assets_dir)
     for lang in ("en", "pt"):
