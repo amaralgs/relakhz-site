@@ -161,8 +161,10 @@ def test_links_slots_show_coming_soon_until_a_url_exists_and_link_when_it_does(t
     out = build(tmp_path, links={"SLP-01": {"youtube": "https://www.youtube.com/watch?v=abc"}})
     h = read(out, "index.html")
     assert '<a rel="noopener" href="https://www.youtube.com/watch?v=abc"' in h
-    assert h.count("coming soon") >= 20 * 3 - 1                           # 59 slots ainda sem URL (+ outros usos)
+    assert h.count("coming soon") >= 20 * 2 - 1                           # 39 slots ainda sem URL (+ outros usos)
     assert "em breve" in read(out, "pt/index.html")
+    for page in ("index.html", "pt/index.html", "llms.txt"):
+        assert "Apple Music" not in read(out, page), page                 # fora das lojas da Apple (decisão do dono)
 
 
 def _urls_in_sitemap(xml):

@@ -34,14 +34,14 @@ def test_albums_follow_the_tracker_with_exact_titles(tmp_path):
     for r in rows:
         first_of.setdefault(r["track_id"].split("-")[0], r["album_title"])
     assert [a.title for a in albums] == [first_of[p] for p in ("SLP", "MED", "FOC", "NAT")]
-    assert all(set(t.links) == {"youtube", "spotify", "apple"} for t in flat)
+    assert all(set(t.links) == {"youtube", "spotify"} for t in flat)
     assert all(v == "" for t in flat for v in t.links.values())
 
 
 def test_links_are_read_per_track_and_platform(tmp_path):
     links = _links(tmp_path, {"SLP-01": {"youtube": "https://youtu.be/abc"}})
     t = catalog.load_albums(TRACKER, links)[0].tracks[0]
-    assert t.links == {"youtube": "https://youtu.be/abc", "spotify": "", "apple": ""}
+    assert t.links == {"youtube": "https://youtu.be/abc", "spotify": ""}
 
 
 @pytest.mark.parametrize("bad", [

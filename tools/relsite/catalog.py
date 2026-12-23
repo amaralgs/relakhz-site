@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .palettes import GOAL_OF_PREFIX, GOAL_ORDER
 
-PLATFORMS = ("youtube", "spotify", "apple")
+PLATFORMS = ("youtube", "spotify")          # sem Apple Music: decisão do dono (2026-12-23)
 REPO = Path(__file__).resolve().parents[2]
 
 

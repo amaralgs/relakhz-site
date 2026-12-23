@@ -46,7 +46,7 @@ T = {
         "catalog_h2": "The catalog",
         "catalog_lead": ("20 full-length tracks in four albums, now on YouTube, with Spotify coming soon. "
                          "Titles and order are final; links appear here at launch."),
-        "platforms": {"youtube": "YouTube", "spotify": "Spotify", "apple": "Apple Music"},
+        "platforms": {"youtube": "YouTube", "spotify": "Spotify"},
         "soon": "coming soon",
         "how_h2": "How it is made",
         "how": [
@@ -150,7 +150,7 @@ T = {
         "catalog_h2": "O catálogo",
         "catalog_lead": ("20 faixas completas em quatro álbuns, já no YouTube e em breve no Spotify. "
                          "Títulos e ordem são finais; os links aparecem aqui no lançamento."),
-        "platforms": {"youtube": "YouTube", "spotify": "Spotify", "apple": "Apple Music"},
+        "platforms": {"youtube": "YouTube", "spotify": "Spotify"},
         "soon": "em breve",
         "how_h2": "Como é feito",
         "how": [
