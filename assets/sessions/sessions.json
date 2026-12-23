@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "sessions": [
+    {
+      "id": "sleep-10min",
+      "goal": "sleep",
+      "base_track": "SLP-01",
+      "minutes": 10,
+      "file": "sleep-10min.mp3",
+      "bytes": 9600984,
+      "duration_s": 600.0,
+      "lufs": -17.44,
+      "true_peak_dbtp": -4.62
+    },
+    {
+      "id": "sleep-20min",
+      "goal": "sleep",
+      "base_track": "SLP-01",
+      "minutes": 20,
+      "file": "sleep-20min.mp3",
+      "bytes": 19201088,
+      "duration_s": 1200.0,
+      "lufs": -17.44,
+      "true_peak_dbtp": -4.71
+    },
+    {
+      "id": "sleep-30min",
+      "goal": "sleep",
+      "base_track": "SLP-01",
+      "minutes": 30,
+      "file": "sleep-30min.mp3",
+      "bytes": 28801193,
+      "duration_s": 1800.0,
+      "lufs": -17.44,
+      "true_peak_dbtp": -4.35
+    },
+    {
+      "id": "calm-5min",
+      "goal": "calm",
+      "base_track": "MED-01",
+      "minutes": 5,
+      "file": "calm-5min.mp3",
+      "bytes": 4801141,
+      "duration_s": 300.0,
+      "lufs": -17.45,
+      "true_peak_dbtp": -3.73
+    },
+    {
+      "id": "calm-10min",
+      "goal": "calm",
+      "base_track": "MED-01",
+      "minutes": 10,
+      "file": "calm-10min.mp3",
+      "bytes": 9600984,
+      "duration_s": 600.0,
+      "lufs": -17.63,
+      "true_peak_dbtp": -2.02
+    },
+    {
+      "id": "calm-20min",
+      "goal": "calm",
+      "base_track": "MED-01",
+      "minutes": 20,
+      "file": "calm-20min.mp3",
+      "bytes": 19201088,
+      "duration_s": 1200.0,
+      "lufs": -17.45,
+      "true_peak_dbtp": -2.19
+    },
+    {
+      "id": "focus-15min",
+      "goal": "focus",
+      "base_track": "FOC-01",
+      "minutes": 15,
+      "file": "focus-15min.mp3",
+      "bytes": 14401245,
+      "duration_s": 900.0,
+      "lufs": -17.45,
+      "true_peak_dbtp": -4.35
+    },
+    {
+      "id": "focus-25min",
+      "goal": "focus",
+      "base_track": "FOC-01",
+      "minutes": 25,
+      "file": "focus-25min.mp3",
+      "bytes": 24000932,
+      "duration_s": 1500.0,
+      "lufs": -17.45,
+      "true_peak_dbtp": -4.23
+    },
+    {
+      "id": "focus-50min",
+      "goal": "focus",
+      "base_track": "FOC-01",
+      "minutes": 50,
+      "file": "focus-50min.mp3",
+      "bytes": 48000984,
+      "duration_s": 3000.0,
+      "lufs": -17.45,
+      "true_peak_dbtp": -4.07
+    },
+    {
+      "id": "nature-10min",
+      "goal": "nature",
+      "base_track": "NAT-01",
+      "minutes": 10,
+      "file": "nature-10min.mp3",
+      "bytes": 9600984,
+      "duration_s": 600.0,
+      "lufs": -17.39,
+      "true_peak_dbtp": -5.68
+    },
+    {
+      "id": "nature-20min",
+      "goal": "nature",
+      "base_track": "NAT-01",
+      "minutes": 20,
+      "file": "nature-20min.mp3",
+      "bytes": 19201088,
+      "duration_s": 1200.0,
+      "lufs": -17.39,
+      "true_peak_dbtp": -5.22
+    },
+    {
+      "id": "nature-30min",
+      "goal": "nature",
+      "base_track": "NAT-01",
+      "minutes": 30,
+      "file": "nature-30min.mp3",
+      "bytes": 28801193,
+      "duration_s": 1800.0,
+      "lufs": -17.39,
+      "true_peak_dbtp": -4.91
+    }
+  ]
+}

@@ -21,9 +21,9 @@ T = {
         "kicker": "Ambient audio · digital audio engineering",
         "h1": "Sound for sleep, calm and focus.",
         "sub": ("Pick a goal, choose a length, press play. Short sessions here; the full-length tracks "
-                "are coming to YouTube, Spotify and Apple Music."),
+                "are on YouTube, with Spotify coming soon."),
         "sub_soon": ("Ambient audio for sleep, calm, focus and nature. Short web sessions are coming soon, and the "
-                     "full-length tracks are coming to YouTube, Spotify and Apple Music."),
+                     "full-length tracks are on YouTube, with Spotify coming soon."),
         "faq_sessions_soon": ("So you can start in a second. The site will offer 5 to 50 minute sessions; the "
                               "full-length tracks live on the platforms."),
         "listen_h2": "What do you want right now?",
@@ -44,7 +44,7 @@ T = {
             "error": "This session could not be played. Check your connection and try again.",
         },
         "catalog_h2": "The catalog",
-        "catalog_lead": ("20 full-length tracks in four albums, coming to YouTube, Spotify and Apple Music. "
+        "catalog_lead": ("20 full-length tracks in four albums, now on YouTube, with Spotify coming soon. "
                          "Titles and order are final; links appear here at launch."),
         "platforms": {"youtube": "YouTube", "spotify": "Spotify", "apple": "Apple Music"},
         "soon": "coming soon",
@@ -79,7 +79,7 @@ T = {
              "So you can start in a second. The site offers 5 to 50 minute sessions; the full-length tracks live "
              "on the platforms."),
             ("Where can I hear the full tracks?",
-             "On YouTube, Spotify and Apple Music. Links will appear in the catalog at launch."),
+             "On YouTube: the links are in the catalog. Spotify is coming soon."),
             ("Is this a medical product?",
              "No. It is for relaxation and general wellness listening only, and it is not a substitute for "
              "professional medical advice."),
@@ -125,9 +125,9 @@ T = {
         "kicker": "Áudio ambiente · engenharia de áudio digital",
         "h1": "Sons para dormir, acalmar e focar.",
         "sub": ("Escolha um objetivo e uma duração e dê play. Sessões curtas aqui; as faixas completas "
-                "estão chegando ao YouTube, Spotify e Apple Music."),
+                "estão no YouTube, e em breve no Spotify."),
         "sub_soon": ("Áudio ambiente para dormir, acalmar, focar e natureza. As sessões curtas do site chegam em "
-                     "breve, e as faixas completas estão chegando ao YouTube, Spotify e Apple Music."),
+                     "breve, e as faixas completas estão no YouTube, e em breve no Spotify."),
         "faq_sessions_soon": ("Para você começar em um segundo. O site vai oferecer sessões de 5 a 50 minutos; as "
                               "faixas completas ficam nas plataformas."),
         "listen_h2": "O que você quer agora?",
@@ -148,7 +148,7 @@ T = {
             "error": "Não foi possível tocar esta sessão. Verifique a conexão e tente de novo.",
         },
         "catalog_h2": "O catálogo",
-        "catalog_lead": ("20 faixas completas em quatro álbuns, chegando ao YouTube, Spotify e Apple Music. "
+        "catalog_lead": ("20 faixas completas em quatro álbuns, já no YouTube e em breve no Spotify. "
                          "Títulos e ordem são finais; os links aparecem aqui no lançamento."),
         "platforms": {"youtube": "YouTube", "spotify": "Spotify", "apple": "Apple Music"},
         "soon": "em breve",
@@ -183,7 +183,7 @@ T = {
              "Para você começar em um segundo. O site oferece sessões de 5 a 50 minutos; as faixas completas ficam "
              "nas plataformas."),
             ("Onde ouço as faixas completas?",
-             "No YouTube, Spotify e Apple Music. Os links aparecem no catálogo no lançamento."),
+             "No YouTube: os links estão no catálogo. Em breve, também no Spotify."),
             ("Isto é um produto médico?",
              "Não. É só para escuta de relaxamento e bem-estar geral e não substitui orientação médica profissional."),
             ("O site coleta dados?",
