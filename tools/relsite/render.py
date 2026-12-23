@@ -120,7 +120,7 @@ def topbar(lang: str, page: str) -> str:
     return f"""<a class="skip" href="#main">{esc(t['skip'])}</a>
 <header class="topbar"><div class="in">
   <a class="brand" href="./">Relakhz</a>
-  <nav aria-label="Main">{nav}<a class="lang" href="{_other_lang_href(lang, page)}" hreflang="{HL['pt' if lang == 'en' else 'en']}" lang="{HL['pt' if lang == 'en' else 'en']}">{t['other_lang_short']}</a></nav>
+  <nav aria-label="Main">{nav}<a class="yt-pill" rel="noopener" target="_blank" href="{catalog.YT_CHANNEL}">{esc(t["yt_nav"])}</a><a class="lang" href="{_other_lang_href(lang, page)}" hreflang="{HL['pt' if lang == 'en' else 'en']}" lang="{HL['pt' if lang == 'en' else 'en']}">{t['other_lang_short']}</a></nav>
 </div></header>
 """
 
@@ -129,6 +129,7 @@ def footer(lang: str) -> str:
     t = T[lang]
     return f"""<footer class="foot"><div class="wrap">
   <p class="disclaimer">{esc(DISCLAIMER[lang])}</p>
+  <p><a class="btn btn-yt" rel="noopener" target="_blank" href="{catalog.YT_SUBSCRIBE}">{esc(t['yt_subscribe'])}</a></p>
   <p class="links"><a href="./">{esc(t['footer_home'])}</a> · <a href="about.html">{esc(t['footer_about'])}</a> · <a href="privacy.html">{esc(t['footer_privacy'])}</a> · <a href="mailto:{CONTACT}">{CONTACT}</a></p>
   <p class="copy">© 2026 Relakhz Studios</p>
 </div></footer>
@@ -152,7 +153,7 @@ def _ld(lang: str, page: str, live: bool = True) -> list:
         {"@context": "https://schema.org", "@type": "WebSite", "name": "Relakhz Studios", "url": BASE + "/",
          "inLanguage": [HL[l] for l in LANGS]},
         {"@context": "https://schema.org", "@type": "MusicGroup", "name": "Relakhz Studios", "url": BASE + "/",
-         "description": t["desc"], "genre": ["Ambient", "Meditation", "Nature sounds"]},
+         "sameAs": [catalog.YT_CHANNEL], "description": t["desc"], "genre": ["Ambient", "Meditation", "Nature sounds"]},
     ]
     if page == "index":
         blocks.append({"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": HL[lang],
@@ -171,7 +172,18 @@ def _goal_buttons(lang: str) -> str:
     return "\n    ".join(out)
 
 
-def _player(lang: str, sessions: list) -> str:
+def _yt_next(lang: str, albums: list) -> dict:
+    """Convite para o YouTube abaixo do player: a playlist e a duração das faixas de cada objetivo."""
+    t = T[lang]
+    out = {"": {"href": catalog.YT_CHANNEL, "text": t["yt_next_any"], "ended": t["yt_next_any"]}}
+    for a in albums:
+        kw = {"goal": t["goal_names"][a.goal], "len": _len(a.tracks[0].stream_min, lang)}
+        out[a.goal] = {"href": catalog.YT_PLAYLISTS[a.goal], "text": t["yt_next"].format(**kw),
+                       "ended": t["yt_next_ended"].format(**kw)}
+    return out
+
+
+def _player(lang: str, sessions: list, albums: list) -> str:
     t = T[lang]
     rel = _rel(lang)
     state = "idle" if sessions else "soon"
@@ -182,7 +194,8 @@ def _player(lang: str, sessions: list) -> str:
     data = [{"id": s.id, "goal": s.goal, "minutes": s.minutes, "file": f"{rel}assets/sessions/{s.file}",
              "bytes": s.bytes} for s in sessions]
     ui = {"status": t["status"], "play": t["play"], "pause": t["pause"], "left": t["left"],
-          "minutes": t["minutes"], "pick_goal": t["pick_goal"], "title": t["name"]}
+          "minutes": t["minutes"], "pick_goal": t["pick_goal"], "title": t["name"],
+          "yt": _yt_next(lang, albums)}
     return f"""<div id="player" data-state="{state}" class="player">
     <div id="durations" class="durations" role="group" aria-label="{esc(t['length'])}"></div>
     <div class="controls">
@@ -196,6 +209,8 @@ def _player(lang: str, sessions: list) -> str:
     <p id="phones" class="phones" hidden>{esc(t['phones'])}</p>
     <p id="status" class="status" role="status" aria-live="polite">{esc(status)}</p>
     <audio id="audio" preload="none"></audio>
+    <div class="yt-next"><p id="yt-text">{esc(ui['yt']['']['text'])}</p>
+      <a id="yt-link" class="btn btn-yt" rel="noopener" target="_blank" href="{catalog.YT_CHANNEL}">{esc(t['yt_next_btn'])}</a></div>
   </div>
   {_json_script(data, 'type="application/json" id="sessions-data"')}
   {_json_script(ui, 'type="application/json" id="ui-text"')}
@@ -221,7 +236,9 @@ def _catalog(lang: str, albums: list) -> str:
                           f'<span class="t-min">{esc(_len(tr.stream_min, lang))}</span>'
                           f'<ul class="slots">{slots}</ul></li>')
         out.append(f'<article class="album" data-goal="{a.goal}"><h3>{esc(a.title)}</h3>'
-                   f'<p class="goal-tag">{esc(t["goal_names"][a.goal])}</p><ol class="tracks">{"".join(tracks)}</ol></article>')
+                   f'<p class="goal-tag">{esc(t["goal_names"][a.goal])}</p><ol class="tracks">{"".join(tracks)}</ol>'
+                   f'<a class="btn btn-yt" rel="noopener" target="_blank" href="{catalog.YT_PLAYLISTS[a.goal]}">'
+                   f'{esc(t["yt_album"])}</a></article>')
     return "\n".join(out)
 
 
@@ -239,6 +256,8 @@ def page_index(lang: str, albums: list, sessions: list) -> str:
     <p class="kicker">{esc(t['kicker'])}</p>
     <h1>{esc(t['h1'])}</h1>
     <p class="sub">{esc(t['sub'] if live else t['sub_soon'])}</p>
+    <p class="cta"><a class="btn btn-main" href="#listen">{esc(t['hero_listen'])}</a>
+      <a class="btn btn-yt" rel="noopener" target="_blank" href="{catalog.YT_CHANNEL}">{esc(t['yt_hero'])}</a></p>
   </div>
 </section>
 <section class="block" id="listen"><div class="wrap">
@@ -246,7 +265,7 @@ def page_index(lang: str, albums: list, sessions: list) -> str:
   <div id="goals" class="goals" role="group" aria-label="{esc(t['goal_group'])}">
     {_goal_buttons(lang)}
   </div>
-  {_player(lang, sessions)}
+  {_player(lang, sessions, albums)}
 </div></section>
 <section class="block alt" id="catalog"><div class="wrap">
   <h2>{esc(t['catalog_h2'])}</h2>
@@ -330,6 +349,10 @@ def llms_txt(live: bool = True) -> str:
 - [Privacy policy]({_url('en', 'privacy')}): no data collected
 - [Sobre]({_url('pt', 'about')})
 - [Politica de privacidade]({_url('pt', 'privacy')})
+
+## YouTube
+
+- [Channel]({catalog.YT_CHANNEL}): the 20 full-length tracks
 
 ## Frequently asked questions
 

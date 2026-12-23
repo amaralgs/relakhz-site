@@ -81,6 +81,17 @@ h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .phones, .status { color: var(--sub); margin: 14px 0 0; }
 .player[data-state="error"] .status { color: var(--title); font-weight: 600; }
 
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.btn-main { background: var(--wave); color: var(--top); border: 1px solid var(--wave); }
+.btn-main:hover { color: var(--top); background: var(--title); }
+.btn-yt { color: var(--title); border: 1px solid var(--wave); }
+.btn-yt::before { content: ""; border-left: 10px solid var(--wave); border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-right: 10px; }
+.btn-yt:hover { background: var(--panel); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
+.topbar nav a.yt-pill { color: var(--title); border: 1px solid var(--wave); border-radius: 999px; padding: 2px 12px; font-size: .85rem; font-weight: 600; }
+.yt-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.yt-next p { margin: 0; flex: 1 1 260px; }
+
 .albums { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 800px) { .albums { grid-template-columns: repeat(2, 1fr); } }
 .album { background: linear-gradient(160deg, var(--bottom), var(--top)); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }

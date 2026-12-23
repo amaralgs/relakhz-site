@@ -26,6 +26,12 @@ T = {
                      "full-length tracks are on YouTube, with Spotify coming soon."),
         "faq_sessions_soon": ("So you can start in a second. The site will offer 5 to 50 minute sessions; the "
                               "full-length tracks live on the platforms."),
+        "yt_nav": "YouTube", "yt_subscribe": "Subscribe on YouTube", "yt_hero": "Watch on YouTube",
+        "hero_listen": "Listen now", "yt_album": "Full album on YouTube",
+        "yt_next_any": "Want longer sound? The full-length tracks are free to play on YouTube.",
+        "yt_next": "Want longer sound? {goal}: full tracks of {len} each, free to play on YouTube.",
+        "yt_next_ended": "Session finished. Keep going with the full {goal} tracks, {len} each, on YouTube.",
+        "yt_next_btn": "Open on YouTube",
         "listen_h2": "What do you want right now?",
         "goal_group": "Goal", "goal_desc": {
             "sleep": "A deep, warm, steady tone with slow chords underneath and a soft texture.",
@@ -45,7 +51,7 @@ T = {
         },
         "catalog_h2": "The catalog",
         "catalog_lead": ("20 full-length tracks in four albums, now on YouTube, with Spotify coming soon. "
-                         "Titles and order are final; links appear here at launch."),
+                         "Open a track, or play a whole album from start to finish."),
         "platforms": {"youtube": "YouTube", "spotify": "Spotify"},
         "soon": "coming soon",
         "how_h2": "How it is made",
@@ -130,6 +136,12 @@ T = {
                      "breve, e as faixas completas estão no YouTube, e em breve no Spotify."),
         "faq_sessions_soon": ("Para você começar em um segundo. O site vai oferecer sessões de 5 a 50 minutos; as "
                               "faixas completas ficam nas plataformas."),
+        "yt_nav": "YouTube", "yt_subscribe": "Inscreva-se no YouTube", "yt_hero": "Ver no YouTube",
+        "hero_listen": "Ouvir agora", "yt_album": "Álbum completo no YouTube",
+        "yt_next_any": "Quer ouvir por mais tempo? As faixas completas estão no YouTube, de graça.",
+        "yt_next": "Quer ouvir por mais tempo? {goal}: faixas completas de {len} cada, de graça no YouTube.",
+        "yt_next_ended": "Sessão concluída. Continue com as faixas completas de {goal}, de {len} cada, no YouTube.",
+        "yt_next_btn": "Abrir no YouTube",
         "listen_h2": "O que você quer agora?",
         "goal_group": "Objetivo", "goal_desc": {
             "sleep": "Um tom grave, quente e contínuo, com acordes lentos ao fundo e uma textura suave.",
@@ -149,7 +161,7 @@ T = {
         },
         "catalog_h2": "O catálogo",
         "catalog_lead": ("20 faixas completas em quatro álbuns, já no YouTube e em breve no Spotify. "
-                         "Títulos e ordem são finais; os links aparecem aqui no lançamento."),
+                         "Abra uma faixa ou toque um álbum inteiro, do começo ao fim."),
         "platforms": {"youtube": "YouTube", "spotify": "Spotify"},
         "soon": "em breve",
         "how_h2": "Como é feito",

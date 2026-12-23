@@ -15,6 +15,8 @@ const statusEl = $('status');
 const durationsEl = $('durations');
 const goalsEl = $('goals');
 const phones = $('phones');
+const ytText = $('yt-text');
+const ytLink = $('yt-link');
 const canvas = $('field');
 
 const sessions = JSON.parse($('sessions-data').textContent);
@@ -176,6 +178,11 @@ function render() {
   playBtn.disabled = state.status === 'soon';
   const message = state.status === 'idle' && !state.sessionId ? ui.pick_goal : ui.status[state.status];
   statusEl.textContent = message;
+  if (ui.yt && ytText && ytLink) {          // página antiga em cache pode não ter o convite
+    const yt = ui.yt[state.goal || ''] || ui.yt[''];
+    ytText.textContent = state.status === 'ended' ? yt.ended : yt.text;
+    ytLink.href = yt.href;
+  }
   renderTime();
   if (field) field.setPalette(readPalette());
 }

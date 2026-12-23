@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from conftest import REPO, RELAKZ
-from relsite import claims, palettes, render
+from relsite import catalog, claims, palettes, render
 
 TRACKER = RELAKZ / "catalog_tracker.csv"
 PAGES = ["index.html", "about.html", "privacy.html", "pt/index.html", "pt/about.html", "pt/privacy.html"]
@@ -192,7 +192,7 @@ def test_sitemap_lists_every_page_in_both_languages_and_internal_links_resolve(s
 
 def test_no_page_requests_external_resources(tmp_path):
     out = build(tmp_path, links={"SLP-01": {"youtube": "https://www.youtube.com/watch?v=abc"}})
-    allowed = ("https://www.youtube.com/watch?v=abc", render.BASE)
+    allowed = ("https://www.youtube.com/watch?v=abc", render.BASE, catalog.YT_CHANNEL, *catalog.YT_PLAYLISTS.values())
     for page in PAGES:
         h = read(out, page)
         assert not re.search(r"<script[^>]+src=\"https?:", h)
@@ -339,3 +339,24 @@ def test_public_copy_has_no_recipe_details_or_production_jargon(site, page):
         for block in json_ld(read(site, page)):
             text += " " + " ".join(strings_in(block))
     assert PUBLIC_COPY_BANNED.findall(text) == []
+
+
+@pytest.mark.parametrize("page", ["index.html", "pt/index.html"])
+def test_home_leads_to_the_youtube_channel_and_to_each_playlist(site, page):
+    h = read(site, page)
+    hero = h[h.index('id="top"'):h.index('id="listen"')]
+    assert catalog.YT_CHANNEL in hero
+    ui = json.loads(re.search(r'id="ui-text">(.*?)</script>', h, re.S).group(1))
+    assert ui["yt"][""]["href"] == catalog.YT_CHANNEL
+    for goal, url in catalog.YT_PLAYLISTS.items():
+        assert ui["yt"][goal]["href"] == url
+        assert "{" not in ui["yt"][goal]["text"] + ui["yt"][goal]["ended"]
+        album = re.search(rf'<article class="album" data-goal="{goal}">.*?</article>', h, re.S).group(0)
+        assert f'href="{url}"' in album
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_links_to_the_channel_in_the_top_bar_and_the_footer(site, page):
+    h = read(site, page)
+    assert f'href="{catalog.YT_CHANNEL}"' in h[h.index('class="topbar"'):h.index("</header>")]
+    assert f'href="{catalog.YT_SUBSCRIBE}"' in h[h.index('class="foot"'):]

@@ -10,6 +10,10 @@ from pathlib import Path
 from .palettes import GOAL_OF_PREFIX, GOAL_ORDER
 
 PLATFORMS = ("youtube", "spotify")          # sem Apple Music: decisão do dono (2026-12-23)
+YT_CHANNEL = "https://www.youtube.com/@relakhz"
+YT_SUBSCRIBE = YT_CHANNEL + "?sub_confirmation=1"          # abre o canal já com o convite para se inscrever
+YT_PLAYLISTS = {g: "https://www.youtube.com/playlist?list=" + i for g, i in {
+    "sleep": "PLMNAmclXdgKM", "calm": "PLCGECt78R8PE", "focus": "PLTqFdXqZg93o", "nature": "PLPnW9-aS_cN8"}.items()}
 REPO = Path(__file__).resolve().parents[2]
 
 
